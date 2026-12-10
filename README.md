@@ -2,7 +2,7 @@
 
 Aplicação de console em C para registrar e acompanhar pedidos de uma lanchonete. Trabalho da disciplina de Laboratório de Programação.
 
-**Situação atual (09/12/2026):** planejamento feito, código ainda não iniciado. O andamento está em [docs/ROADMAP.md](docs/ROADMAP.md).
+**Situação atual (09/12/2026):** programa pronto em [lanchonete.c](lanchonete.c) e testado. Faltam a revisão pelo grupo e o vídeo. O andamento está em [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Enunciado do trabalho
 
@@ -29,6 +29,7 @@ O programa deve usar todos eles:
 - Matrizes
 - Structs
 - Ponteiros e funções
+- Arquivos: `fopen`, `fclose`, modos `r`, `w` e `a`, `fprintf` e `fscanf`. Orientação do professor: controlar a leitura pelo retorno do `fscanf`, não por `feof`
 
 A disciplina também teve uma avaliação prática em duplas (pair programming).
 
@@ -47,10 +48,27 @@ A disciplina também teve uma avaliação prática em duplas (pair programming).
 ## Decisões do projeto
 
 - **Um único arquivo:** `lanchonete.c`, na raiz do repositório (a confirmar com o professor).
-- **Somente o que foi visto em aula:** sem arquivos em disco, alocação dinâmica (`malloc`), listas encadeadas ou recursão.
-- **Dados só em memória:** os pedidos são perdidos ao fechar o programa, porque gravação em arquivo não está na lista de conteúdos.
+- **Foco no que foi visto em aula:** sem alocação dinâmica (`malloc`), listas encadeadas ou recursão.
 - **Textos sem acento no programa:** evita caracteres quebrados no console do Windows.
 - **Cardápio fixo no código:** não há tela para cadastrar produtos.
+- **Limite de 50 pedidos** no total e 99 unidades de cada produto por pedido.
+- **Pedido entregue ou cancelado não muda mais** de status.
+
+## Onde os pedidos ficam salvos
+
+No arquivo `pedidos.txt`, criado na pasta de onde o programa é executado. Cada linha é um pedido:
+
+```
+numero status pagamento total qtd1 qtd2 ... qtd8 nome do cliente
+```
+
+| Momento | Modo do `fopen` |
+|---|---|
+| Ao abrir o programa | `r`, para carregar os pedidos |
+| Ao registrar um pedido | `a`, para acrescentar uma linha |
+| Ao mudar um status | `w`, para regravar tudo |
+
+Se o arquivo estiver com algum problema, o programa avisa e encerra sem alterá-lo. Para começar do zero, apague o `pedidos.txt`.
 
 ## Como compilar e executar
 
@@ -61,7 +79,13 @@ gcc lanchonete.c -o lanchonete -Wall -Wextra
 .\lanchonete.exe
 ```
 
-Em 09/12/2026 nenhum compilador C foi encontrado no PATH do computador usado no projeto. É preciso instalar um (por exemplo, o MinGW-w64) ou usar uma IDE que já traga o compilador, como o Code::Blocks.
+O computador usado no projeto tem o GCC 16.2.0 (MinGW-w64), instalado em 09/12/2026. Em outro computador com Windows, é possível instalar o mesmo pacote com:
+
+```powershell
+winget install --id BrechtSanders.WinLibs.POSIX.UCRT --exact
+```
+
+Depois de instalar, feche e abra o editor ou o terminal para o comando `gcc` ser reconhecido.
 
 ## Pontos em aberto
 

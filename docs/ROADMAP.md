@@ -7,32 +7,34 @@ O contexto do trabalho e as decisões estão no [README](../README.md). Marque o
 ### 0. Preparação
 - [x] Definir o tema (pedidos de lanchonete)
 - [x] Documentar o contexto e o plano
-- [ ] Instalar e testar o compilador C
+- [x] Instalar e testar o compilador C
 - [ ] Definir os integrantes e a data de entrega
 
 ### 1. Base do programa
-- [ ] Constantes, structs `Produto` e `Pedido`
-- [ ] Cardápio pré-cadastrado
-- [ ] Menu principal com laço e `switch`
-- [ ] Funções de leitura com validação de entrada
+- [x] Constantes, structs `Produto` e `Pedido`
+- [x] Cardápio pré-cadastrado
+- [x] Menu principal com laço e `switch`
+- [x] Funções de leitura com validação de entrada
 
 ### 2. Pedidos
-- [ ] Ver cardápio
-- [ ] Novo pedido, com vários itens e cálculo do total
-- [ ] Listar pedidos
-- [ ] Buscar por número e por nome do cliente
-- [ ] Atualizar status e cancelar
+- [x] Ver cardápio
+- [x] Novo pedido, com vários itens e cálculo do total
+- [x] Listar pedidos
+- [x] Buscar por número e por nome do cliente
+- [x] Atualizar status e cancelar
+- [x] Salvar e carregar os pedidos em arquivo
 
 ### 3. Relatório
-- [ ] Matriz de vendas (produto x forma de pagamento), ignorando cancelados
-- [ ] Total faturado e produto mais vendido
+- [x] Matriz de vendas (produto x forma de pagamento), ignorando cancelados
+- [x] Total faturado e produto mais vendido
 
 ### 4. Testes e revisão
-- [ ] Testar entradas inválidas (letra no lugar de número, código inexistente, quantidade negativa)
-- [ ] Testar limites (nenhum pedido, lista de pedidos cheia, nome muito longo)
-- [ ] Compilar sem avisos com `-Wall -Wextra`
-- [ ] Conferir a tabela de conceitos abaixo
-- [ ] Todos do grupo entenderem o código
+- [x] Testar entradas inválidas (letra no lugar de número, código inexistente, quantidade negativa)
+- [x] Testar limites (nenhum pedido, lista de pedidos cheia, nome muito longo)
+- [x] Testar arquivo inexistente e arquivo com problema
+- [x] Compilar sem avisos com `-Wall -Wextra`
+- [x] Conferir a tabela de conceitos abaixo
+- [ ] Todos do grupo testarem o programa e entenderem o código
 
 ### 5. Vídeo e entrega
 - [ ] Montar os slides (máximo 5)
@@ -48,7 +50,7 @@ Pedido:  numero, cliente, quantidades[NUM_PRODUTOS], formaPagamento, total, stat
 
 Produto cardapio[NUM_PRODUTOS]
 Pedido  pedidos[MAX_PEDIDOS]
-float   vendas[NUM_PRODUTOS][NUM_PAGAMENTOS]   // calculada ao gerar o relatório
+int     vendas[NUM_PRODUTOS][NUM_PAGAMENTOS]   // unidades, calculada no relatório
 ```
 
 ## Onde cada conceito aparece
@@ -65,37 +67,45 @@ float   vendas[NUM_PRODUTOS][NUM_PAGAMENTOS]   // calculada ao gerar o relatóri
 | Structs | `Produto` e `Pedido` |
 | Ponteiros | Funções que alteram o pedido e o contador de pedidos |
 | Funções | Uma por opção do menu, mais as de leitura |
+| Arquivos | `pedidos.txt` com `fopen` (`r`, `a`, `w`), `fprintf`, `fscanf` e `fclose` |
 | Pseudocódigo e fluxograma | Seções abaixo |
 
 ## Fluxograma
 
 ```mermaid
 flowchart TD
-    A([Início]) --> B[Carregar cardápio]
-    B --> C[Mostrar menu]
+    A([Início]) --> B[Carregar pedidos do arquivo]
+    B --> V{Arquivo com problema?}
+    V -- Sim --> W[Avisar] --> H
+    V -- Não --> C[Mostrar menu]
     C --> D[/Ler opção/]
     D --> E{Opção válida?}
     E -- Não --> F[Avisar erro] --> C
     E -- Sim --> G{Sair?}
     G -- Sim --> H([Fim])
-    G -- Não --> I[Executar a funcionalidade escolhida] --> C
+    G -- Não --> I[Executar a funcionalidade escolhida]
+    I --> J{Pedido criado ou alterado?}
+    J -- Sim --> K[Salvar no arquivo] --> C
+    J -- Não --> C
 ```
 
 ## Pseudocódigo
 
 ```
 INICIO
-    carregar o cardapio
-    totalPedidos <- 0
+    carregar os pedidos do arquivo
+    SE o arquivo estiver com problema ENTAO
+        avisar e encerrar
+    FIM_SE
     REPITA
         mostrar o menu
         ler opcao
         ESCOLHA opcao
             CASO 1: mostrar cardapio
-            CASO 2: criar pedido
+            CASO 2: criar pedido e salvar no arquivo
             CASO 3: listar pedidos
             CASO 4: buscar pedido
-            CASO 5: atualizar status
+            CASO 5: atualizar status e salvar no arquivo
             CASO 6: gerar relatorio
             CASO 0: encerrar
             OUTRO:  avisar opcao invalida
