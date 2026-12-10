@@ -11,7 +11,7 @@ O contexto do trabalho e as decisões estão no [README](../README.md). Marque o
 - [ ] Definir os integrantes e a data de entrega
 
 ### 1. Base do programa
-- [x] Constantes, structs `Produto` e `Pedido`
+- [x] structs `produto` e `pedido`
 - [x] Cardápio pré-cadastrado
 - [x] Menu principal com laço e `switch`
 - [x] Funções de leitura com validação de entrada
@@ -20,7 +20,7 @@ O contexto do trabalho e as decisões estão no [README](../README.md). Marque o
 - [x] Ver cardápio
 - [x] Novo pedido, com vários itens e cálculo do total
 - [x] Listar pedidos
-- [x] Buscar por número e por nome do cliente
+- [x] Buscar por nome do cliente
 - [x] Atualizar status e cancelar
 - [x] Salvar e carregar os pedidos em arquivo
 
@@ -29,9 +29,9 @@ O contexto do trabalho e as decisões estão no [README](../README.md). Marque o
 - [x] Total faturado e produto mais vendido
 
 ### 4. Testes e revisão
-- [x] Testar entradas inválidas (letra no lugar de número, código inexistente, quantidade negativa)
-- [x] Testar limites (nenhum pedido, lista de pedidos cheia, nome muito longo)
-- [x] Testar arquivo inexistente e arquivo com problema
+- [ ] Testar entradas inválidas (letra no lugar de número, código inexistente, quantidade negativa)
+- [ ] Testar limites (nenhum pedido, lista de pedidos cheia, nome muito longo)
+- [ ] Testar arquivo inexistente e arquivo com pedidos salvos
 - [x] Compilar sem avisos com `-Wall -Wextra`
 - [x] Conferir a tabela de conceitos abaixo
 - [ ] Todos do grupo testarem o programa e entenderem o código
@@ -46,11 +46,11 @@ O contexto do trabalho e as decisões estão no [README](../README.md). Marque o
 
 ```
 Produto: codigo, nome, preco
-Pedido:  numero, cliente, quantidades[NUM_PRODUTOS], formaPagamento, total, status
+Pedido:  numero, cliente, quantidades[8], pagamento, total, status
 
-Produto cardapio[NUM_PRODUTOS]
-Pedido  pedidos[MAX_PEDIDOS]
-int     vendas[NUM_PRODUTOS][NUM_PAGAMENTOS]   // unidades, calculada no relatório
+Produto cardapio[8]
+Pedido  pedidos[50]
+int     vendas[8][3]   // unidades, calculada no relatório
 ```
 
 ## Onde cada conceito aparece
@@ -58,14 +58,14 @@ int     vendas[NUM_PRODUTOS][NUM_PAGAMENTOS]   // unidades, calculada no relató
 | Conceito | Uso no programa |
 |---|---|
 | Variáveis e operadores | Quantidades, subtotais, total do pedido |
-| `if` / `else if` | Validação de entradas, busca, status |
-| `switch case` | Menu principal, forma de pagamento, status |
+| `if` / `else if` | Validação de entradas, busca e status |
+| `switch case` | Menu principal |
 | Laços de repetição | Menu, inclusão de itens, listagens |
 | Vetores | Cardápio, pedidos, quantidades por produto |
 | Strings | Nome do cliente e dos produtos, busca por nome |
 | Matrizes | Vendas por produto e forma de pagamento |
-| Structs | `Produto` e `Pedido` |
-| Ponteiros | Funções que alteram o pedido e o contador de pedidos |
+| Structs | `produto` e `pedido` |
+| Ponteiros | Funções que recebem o pedido e o contador de pedidos |
 | Funções | Uma por opção do menu, mais as de leitura |
 | Arquivos | `pedidos.txt` com `fopen` (`r`, `a`, `w`), `fprintf`, `fscanf` e `fclose` |
 | Pseudocódigo e fluxograma | Seções abaixo |
@@ -75,9 +75,7 @@ int     vendas[NUM_PRODUTOS][NUM_PAGAMENTOS]   // unidades, calculada no relató
 ```mermaid
 flowchart TD
     A([Início]) --> B[Carregar pedidos do arquivo]
-    B --> V{Arquivo com problema?}
-    V -- Sim --> W[Avisar] --> H
-    V -- Não --> C[Mostrar menu]
+    B --> C[Mostrar menu]
     C --> D[/Ler opção/]
     D --> E{Opção válida?}
     E -- Não --> F[Avisar erro] --> C
@@ -94,9 +92,6 @@ flowchart TD
 ```
 INICIO
     carregar os pedidos do arquivo
-    SE o arquivo estiver com problema ENTAO
-        avisar e encerrar
-    FIM_SE
     REPITA
         mostrar o menu
         ler opcao

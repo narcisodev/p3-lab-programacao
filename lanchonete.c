@@ -1,358 +1,211 @@
-/*
- * Sistema de Pedidos de Lanchonete
- * Trabalho de Laboratorio de Programacao
- *
- * Compilar: gcc lanchonete.c -o lanchonete -Wall -Wextra
- */
-
-#include <ctype.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
-#define ARQUIVO_PEDIDOS "pedidos.txt"
-#define NUM_PRODUTOS 8
-#define NUM_PAGAMENTOS 3
-#define MAX_PEDIDOS 50
-#define MAX_QUANTIDADE 99
-#define TAM_NOME 50
-
-#define EM_PREPARO 1
-#define PRONTO 2
-#define ENTREGUE 3
-#define CANCELADO 4
-
-typedef struct {
+struct produto {
     int codigo;
-    char nome[TAM_NOME];
+    char nome[30];
     float preco;
-} Produto;
-
-typedef struct {
-    int numero;
-    char cliente[TAM_NOME];
-    int quantidades[NUM_PRODUTOS]; /* posicao i = produto i do cardapio */
-    int formaPagamento;            /* 1 a NUM_PAGAMENTOS */
-    float total;
-    int status;
-} Pedido;
-
-const Produto cardapio[NUM_PRODUTOS] = {
-    {1, "X-Burguer", 15.00f},
-    {2, "X-Salada", 17.00f},
-    {3, "X-Bacon", 20.00f},
-    {4, "Cachorro-quente", 10.00f},
-    {5, "Batata frita", 12.00f},
-    {6, "Refrigerante lata", 6.00f},
-    {7, "Suco natural", 8.00f},
-    {8, "Milk-shake", 14.00f}
 };
 
-/* ---------- Leitura de dados do teclado ---------- */
+struct pedido {
+    int numero;
+    char cliente[50];
+    int quantidades[8];
+    int pagamento;
+    float total;
+    int status;
+};
 
-/* Le uma linha inteira. O que passar do tamanho e descartado. */
-void lerTexto(char *destino, int tamanho) {
-    int fim;
-    int c;
+struct produto cardapio[8] = {
+    {1, "X-Burguer", 15.00},
+    {2, "X-Salada", 17.00},
+    {3, "X-Bacon", 20.00},
+    {4, "Cachorro-quente", 10.00},
+    {5, "Batata frita", 12.00},
+    {6, "Refrigerante lata", 6.00},
+    {7, "Suco natural", 8.00},
+    {8, "Milk-shake", 14.00}
+};
 
-    if (fgets(destino, tamanho, stdin) == NULL) {
-        printf("\nEntrada encerrada. Saindo do programa.\n");
-        exit(0);
-    }
+char nomesStatus[4][15] = {"Em preparo", "Pronto", "Entregue", "Cancelado"};
+char nomesPagamento[3][15] = {"Dinheiro", "Cartao", "Pix"};
 
-    fim = strcspn(destino, "\n");
-    if (destino[fim] == '\n') {
-        destino[fim] = '\0';
-    } else {
-        do {
-            c = getchar();
-        } while (c != '\n' && c != EOF);
+void limparBuffer() {
+    int c = getchar();
+
+    while (c != '\n' && c != EOF) {
+        c = getchar();
     }
 }
 
-/* Repete a pergunta ate receber um numero inteiro dentro do intervalo. */
-int lerInteiro(const char *mensagem, int minimo, int maximo) {
-    char linha[TAM_NOME];
-    char sobra;
+int lerInteiro(char mensagem[], int minimo, int maximo) {
     int valor;
+    int lidos;
 
-    while (1) {
+    do {
         printf("%s", mensagem);
-        lerTexto(linha, TAM_NOME);
-
-        if (sscanf(linha, "%d %c", &valor, &sobra) == 1 &&
-            valor >= minimo && valor <= maximo) {
-            return valor;
+        valor = minimo - 1;
+        lidos = scanf("%d", &valor);
+        if (lidos == EOF) {
+            return minimo;
         }
-        printf("Valor invalido. Digite um numero de %d a %d.\n", minimo, maximo);
-    }
-}
+        limparBuffer();
 
-/* Le um nome que nao seja vazio, sem espacos no comeco. */
-void lerNome(const char *mensagem, char *nome) {
-    char linha[TAM_NOME];
-    int inicio;
-
-    while (1) {
-        printf("%s", mensagem);
-        lerTexto(linha, TAM_NOME);
-
-        inicio = 0;
-        while (isspace((unsigned char)linha[inicio])) {
-            inicio++;
+        if (valor < minimo || valor > maximo) {
+            printf("Valor invalido.\n");
         }
+    } while (valor < minimo || valor > maximo);
 
-        if (linha[inicio] != '\0') {
-            strcpy(nome, linha + inicio);
-            return;
-        }
-        printf("O nome nao pode ficar vazio.\n");
-    }
+    return valor;
 }
 
-/* ---------- Textos e calculos ---------- */
-
-const char *nomeStatus(int status) {
-    switch (status) {
-        case EM_PREPARO: return "Em preparo";
-        case PRONTO:     return "Pronto";
-        case ENTREGUE:   return "Entregue";
-        case CANCELADO:  return "Cancelado";
-        default:         return "Desconhecido";
-    }
+void lerNome(char nome[]) {
+    printf("Nome do cliente: ");
+    scanf(" %49[^\n]", nome);
+    limparBuffer();
 }
 
-const char *nomePagamento(int forma) {
-    switch (forma) {
-        case 1:  return "Dinheiro";
-        case 2:  return "Cartao";
-        case 3:  return "Pix";
-        default: return "Desconhecido";
-    }
-}
-
-float calcularTotal(const Pedido *pedido) {
-    float total = 0;
-    int i;
-
-    for (i = 0; i < NUM_PRODUTOS; i++) {
-        total += pedido->quantidades[i] * cardapio[i].preco;
-    }
-    return total;
-}
-
-void paraMinusculas(const char *origem, char *destino) {
-    int i;
-
-    for (i = 0; origem[i] != '\0'; i++) {
-        destino[i] = tolower((unsigned char)origem[i]);
-    }
-    destino[i] = '\0';
-}
-
-/* ---------- Arquivo ---------- */
-
-/* Grava um pedido em uma linha do arquivo. O nome fica no final da linha. */
-void escreverPedido(FILE *arquivo, const Pedido *pedido) {
-    int i;
-
-    fprintf(arquivo, "%d %d %d %.2f", pedido->numero, pedido->status,
-            pedido->formaPagamento, pedido->total);
-    for (i = 0; i < NUM_PRODUTOS; i++) {
-        fprintf(arquivo, " %d", pedido->quantidades[i]);
-    }
-    fprintf(arquivo, " %s\n", pedido->cliente);
-}
-
-/* Modo "a": acrescenta o pedido no fim do arquivo. */
-void acrescentarNoArquivo(const Pedido *pedido) {
-    FILE *arquivo = fopen(ARQUIVO_PEDIDOS, "a");
-
-    if (arquivo == NULL) {
-        printf("ATENCAO: nao foi possivel salvar o pedido no arquivo.\n");
-        return;
-    }
-    escreverPedido(arquivo, pedido);
-    if (fclose(arquivo) != 0) {
-        printf("ATENCAO: erro ao salvar o pedido no arquivo.\n");
-    }
-}
-
-/* Modo "w": apaga o conteudo e grava todos os pedidos de novo. */
-void regravarArquivo(const Pedido pedidos[], int total) {
-    FILE *arquivo = fopen(ARQUIVO_PEDIDOS, "w");
-    int i;
-
-    if (arquivo == NULL) {
-        printf("ATENCAO: nao foi possivel atualizar o arquivo.\n");
-        return;
-    }
-    for (i = 0; i < total; i++) {
-        escreverPedido(arquivo, &pedidos[i]);
-    }
-    if (fclose(arquivo) != 0) {
-        printf("ATENCAO: erro ao atualizar o arquivo.\n");
-    }
-}
-
-/* Le o restante de uma linha. Retorna 1 se os dados estao corretos. */
-int lerRestoDoPedido(FILE *arquivo, Pedido *pedido) {
-    int i;
-
-    for (i = 0; i < NUM_PRODUTOS; i++) {
-        if (fscanf(arquivo, "%d", &pedido->quantidades[i]) != 1 ||
-            pedido->quantidades[i] < 0 ||
-            pedido->quantidades[i] > MAX_QUANTIDADE) {
-            return 0;
-        }
-    }
-
-    /* %49[^\n] le o nome com espacos, ate o fim da linha */
-    if (fscanf(arquivo, " %49[^\n]", pedido->cliente) != 1) {
-        return 0;
-    }
-
-    return pedido->status >= EM_PREPARO && pedido->status <= CANCELADO &&
-           pedido->formaPagamento >= 1 &&
-           pedido->formaPagamento <= NUM_PAGAMENTOS;
-}
-
-/*
- * Modo "r": carrega os pedidos salvos.
- * O fim da leitura e identificado pelo retorno do fscanf.
- * Retorna 0 se o arquivo estiver com problema.
- */
-int carregarPedidos(Pedido pedidos[], int *total) {
-    FILE *arquivo = fopen(ARQUIVO_PEDIDOS, "r");
-    Pedido lido;
-    int campos;
-    int correto = 1;
-
-    *total = 0;
-    if (arquivo == NULL) {
-        return 1; /* primeira execucao: o arquivo ainda nao existe */
-    }
-
-    campos = fscanf(arquivo, "%d %d %d %f", &lido.numero, &lido.status,
-                    &lido.formaPagamento, &lido.total);
-    while (campos == 4 && correto) {
-        if (*total < MAX_PEDIDOS && lerRestoDoPedido(arquivo, &lido)) {
-            pedidos[*total] = lido;
-            (*total)++;
-            campos = fscanf(arquivo, "%d %d %d %f", &lido.numero, &lido.status,
-                            &lido.formaPagamento, &lido.total);
-        } else {
-            correto = 0;
-        }
-    }
-
-    /* um arquivo correto termina com o fscanf retornando EOF */
-    if (campos != EOF) {
-        correto = 0;
-    }
-
-    fclose(arquivo);
-    return correto;
-}
-
-/* ---------- Funcionalidades ---------- */
-
-void mostrarCardapio(void) {
+void mostrarCardapio() {
     int i;
 
     printf("\n--------------- CARDAPIO ---------------\n");
-    for (i = 0; i < NUM_PRODUTOS; i++) {
+    for (i = 0; i < 8; i++) {
         printf("%d  %-20s R$ %6.2f\n", cardapio[i].codigo, cardapio[i].nome,
                cardapio[i].preco);
     }
 }
 
-void mostrarPedido(const Pedido *pedido) {
+float calcularTotal(struct pedido *p) {
+    float total = 0;
     int i;
 
-    printf("\nPedido %d - %s\n", pedido->numero, pedido->cliente);
-    for (i = 0; i < NUM_PRODUTOS; i++) {
-        if (pedido->quantidades[i] > 0) {
-            printf("  %2d x %-20s R$ %7.2f\n", pedido->quantidades[i],
-                   cardapio[i].nome,
-                   pedido->quantidades[i] * cardapio[i].preco);
+    for (i = 0; i < 8; i++) {
+        total = total + p->quantidades[i] * cardapio[i].preco;
+    }
+    return total;
+}
+
+void mostrarPedido(struct pedido *p) {
+    int i;
+
+    printf("\nPedido %d - %s\n", p->numero, p->cliente);
+    for (i = 0; i < 8; i++) {
+        if (p->quantidades[i] > 0) {
+            printf("  %2d x %s\n", p->quantidades[i], cardapio[i].nome);
         }
     }
-    printf("  Total: R$ %.2f | %s | %s\n", pedido->total,
-           nomePagamento(pedido->formaPagamento), nomeStatus(pedido->status));
+    printf("  Total: R$ %.2f\n", p->total);
+    printf("  Pagamento: %s\n", nomesPagamento[p->pagamento - 1]);
+    printf("  Status: %s\n", nomesStatus[p->status - 1]);
 }
 
-/* Preenche as quantidades. Retorna o numero de unidades escolhidas. */
-int escolherItens(Pedido *pedido) {
+void escreverPedido(FILE *arquivo, struct pedido *p) {
+    int i;
+
+    fprintf(arquivo, "%d %d %d %.2f", p->numero, p->status, p->pagamento,
+            p->total);
+    for (i = 0; i < 8; i++) {
+        fprintf(arquivo, " %d", p->quantidades[i]);
+    }
+    fprintf(arquivo, " %s\n", p->cliente);
+}
+
+void acrescentarNoArquivo(struct pedido *p) {
+    FILE *arquivo = fopen("pedidos.txt", "a");
+
+    if (arquivo == NULL) {
+        printf("Erro ao abrir o arquivo.\n");
+        return;
+    }
+    escreverPedido(arquivo, p);
+    fclose(arquivo);
+}
+
+void regravarArquivo(struct pedido pedidos[], int total) {
+    FILE *arquivo = fopen("pedidos.txt", "w");
+    int i;
+
+    if (arquivo == NULL) {
+        printf("Erro ao abrir o arquivo.\n");
+        return;
+    }
+    for (i = 0; i < total; i++) {
+        escreverPedido(arquivo, &pedidos[i]);
+    }
+    fclose(arquivo);
+}
+
+int carregarPedidos(struct pedido pedidos[]) {
+    FILE *arquivo = fopen("pedidos.txt", "r");
+    struct pedido p;
+    int total = 0;
+    int i;
+
+    if (arquivo == NULL) {
+        return 0;
+    }
+
+    while (total < 50 && fscanf(arquivo, "%d %d %d %f", &p.numero, &p.status,
+                                &p.pagamento, &p.total) == 4) {
+        for (i = 0; i < 8; i++) {
+            fscanf(arquivo, "%d", &p.quantidades[i]);
+        }
+        fscanf(arquivo, " %49[^\n]", p.cliente);
+
+        pedidos[total] = p;
+        total++;
+    }
+
+    fclose(arquivo);
+    return total;
+}
+
+void novoPedido(struct pedido pedidos[], int *total) {
+    struct pedido p = {0};
     int codigo;
     int quantidade;
-    int posicao;
-    int unidades = 0;
 
-    mostrarCardapio();
-    do {
-        codigo = lerInteiro("\nCodigo do produto (0 para terminar): ",
-                            0, NUM_PRODUTOS);
-        if (codigo != 0) {
-            posicao = codigo - 1;
-
-            if (pedido->quantidades[posicao] == MAX_QUANTIDADE) {
-                printf("Limite de %d unidades por produto.\n", MAX_QUANTIDADE);
-            } else {
-                quantidade = lerInteiro("Quantidade: ", 1,
-                        MAX_QUANTIDADE - pedido->quantidades[posicao]);
-                pedido->quantidades[posicao] += quantidade;
-                unidades += quantidade;
-                printf("Adicionado: %d x %s. Total parcial: R$ %.2f\n",
-                       quantidade, cardapio[posicao].nome,
-                       calcularTotal(pedido));
-            }
-        }
-    } while (codigo != 0);
-
-    return unidades;
-}
-
-void novoPedido(Pedido pedidos[], int *total) {
-    Pedido pedido = {0}; /* comeca com todos os campos zerados */
-
-    if (*total == MAX_PEDIDOS) {
-        printf("\nLimite de %d pedidos atingido.\n", MAX_PEDIDOS);
+    if (*total == 50) {
+        printf("\nLimite de pedidos atingido.\n");
         return;
     }
 
-    if (*total == 0) {
-        pedido.numero = 1;
-    } else {
-        pedido.numero = pedidos[*total - 1].numero + 1;
-    }
+    p.numero = *total + 1;
+    p.status = 1;
 
-    printf("\n--- NOVO PEDIDO %d ---\n", pedido.numero);
-    lerNome("Nome do cliente: ", pedido.cliente);
+    printf("\n--- NOVO PEDIDO %d ---\n", p.numero);
+    lerNome(p.cliente);
+    mostrarCardapio();
 
-    if (escolherItens(&pedido) == 0) {
+    do {
+        codigo = lerInteiro("\nCodigo do produto (0 para terminar): ", 0, 8);
+        if (codigo != 0) {
+            quantidade = lerInteiro("Quantidade: ", 1, 99);
+            p.quantidades[codigo - 1] = p.quantidades[codigo - 1] + quantidade;
+        }
+    } while (codigo != 0);
+
+    p.total = calcularTotal(&p);
+    if (p.total == 0) {
         printf("Nenhum item escolhido. Pedido descartado.\n");
         return;
     }
 
-    pedido.formaPagamento = lerInteiro(
-        "\nPagamento (1-Dinheiro, 2-Cartao, 3-Pix): ", 1, NUM_PAGAMENTOS);
-    pedido.total = calcularTotal(&pedido);
-    pedido.status = EM_PREPARO;
+    p.pagamento = lerInteiro("\nPagamento (1-Dinheiro, 2-Cartao, 3-Pix): ", 1, 3);
 
-    mostrarPedido(&pedido);
+    mostrarPedido(&p);
     if (lerInteiro("\nConfirmar pedido? (1-Sim, 0-Nao): ", 0, 1) == 0) {
         printf("Pedido descartado.\n");
         return;
     }
 
-    pedidos[*total] = pedido;
-    (*total)++;
-    acrescentarNoArquivo(&pedido);
-    printf("Pedido %d registrado.\n", pedido.numero);
+    pedidos[*total] = p;
+    *total = *total + 1;
+    acrescentarNoArquivo(&p);
+    printf("Pedido %d registrado.\n", p.numero);
 }
 
-void listarPedidos(const Pedido pedidos[], int total) {
+void listarPedidos(struct pedido pedidos[], int total) {
     int i;
 
     if (total == 0) {
@@ -360,150 +213,97 @@ void listarPedidos(const Pedido pedidos[], int total) {
         return;
     }
 
-    printf("\n%-4s %-25s %-12s %-10s\n", "No", "Cliente", "Status", "Total");
+    printf("\n%-4s %-25s %-12s %s\n", "No", "Cliente", "Status", "Total");
     for (i = 0; i < total; i++) {
-        printf("%-4d %-25.25s %-12s R$ %7.2f\n", pedidos[i].numero,
-               pedidos[i].cliente, nomeStatus(pedidos[i].status),
+        printf("%-4d %-25s %-12s R$ %.2f\n", pedidos[i].numero,
+               pedidos[i].cliente, nomesStatus[pedidos[i].status - 1],
                pedidos[i].total);
     }
 }
 
-/* Retorna o endereco do pedido, ou NULL se ele nao existir. */
-Pedido *encontrarPorNumero(Pedido pedidos[], int total, int numero) {
-    int i;
-
-    for (i = 0; i < total; i++) {
-        if (pedidos[i].numero == numero) {
-            return &pedidos[i];
-        }
-    }
-    return NULL;
-}
-
-/* Busca por parte do nome, sem diferenciar maiusculas de minusculas. */
-void buscarPorNome(const Pedido pedidos[], int total) {
-    char procurado[TAM_NOME];
-    char procuradoMinusculo[TAM_NOME];
-    char clienteMinusculo[TAM_NOME];
+void buscarPedido(struct pedido pedidos[], int total) {
+    char nome[50];
     int encontrados = 0;
     int i;
 
-    lerNome("Nome (ou parte do nome): ", procurado);
-    paraMinusculas(procurado, procuradoMinusculo);
+    if (total == 0) {
+        printf("\nNenhum pedido registrado.\n");
+        return;
+    }
 
+    lerNome(nome);
     for (i = 0; i < total; i++) {
-        paraMinusculas(pedidos[i].cliente, clienteMinusculo);
-        if (strstr(clienteMinusculo, procuradoMinusculo) != NULL) {
+        if (strcmp(pedidos[i].cliente, nome) == 0) {
             mostrarPedido(&pedidos[i]);
             encontrados++;
         }
     }
 
     if (encontrados == 0) {
-        printf("Nenhum pedido encontrado para \"%s\".\n", procurado);
+        printf("Nenhum pedido encontrado.\n");
     }
 }
 
-void buscarPedido(Pedido pedidos[], int total) {
-    Pedido *pedido;
-    int opcao;
-
-    if (total == 0) {
-        printf("\nNenhum pedido registrado.\n");
-        return;
-    }
-
-    opcao = lerInteiro("\nBuscar por (1-Numero, 2-Nome, 0-Voltar): ", 0, 2);
-    if (opcao == 1) {
-        pedido = encontrarPorNumero(pedidos, total,
-                    lerInteiro("Numero do pedido: ", 1, 999999));
-        if (pedido == NULL) {
-            printf("Pedido nao encontrado.\n");
-        } else {
-            mostrarPedido(pedido);
-        }
-    } else if (opcao == 2) {
-        buscarPorNome(pedidos, total);
-    }
-}
-
-void atualizarStatus(Pedido pedidos[], int total) {
-    Pedido *pedido;
+void atualizarStatus(struct pedido pedidos[], int total) {
+    int numero;
     int status;
+    int i;
 
     if (total == 0) {
         printf("\nNenhum pedido registrado.\n");
         return;
     }
 
-    pedido = encontrarPorNumero(pedidos, total,
-                lerInteiro("\nNumero do pedido: ", 1, 999999));
-    if (pedido == NULL) {
-        printf("Pedido nao encontrado.\n");
-        return;
-    }
+    numero = lerInteiro("\nNumero do pedido: ", 1, total);
+    i = numero - 1;
+    mostrarPedido(&pedidos[i]);
 
-    mostrarPedido(pedido);
-    if (pedido->status == ENTREGUE || pedido->status == CANCELADO) {
-        printf("Este pedido ja foi encerrado e nao pode ser alterado.\n");
+    if (pedidos[i].status == 3) {
+        printf("Este pedido ja foi entregue e nao pode ser alterado.\n");
+        return;
+    } else if (pedidos[i].status == 4) {
+        printf("Este pedido foi cancelado e nao pode ser alterado.\n");
         return;
     }
 
     status = lerInteiro("\nNovo status (1-Em preparo, 2-Pronto, 3-Entregue, "
-                        "4-Cancelado, 0-Voltar): ", 0, CANCELADO);
+                        "4-Cancelado, 0-Voltar): ", 0, 4);
     if (status != 0) {
-        pedido->status = status;
+        pedidos[i].status = status;
         regravarArquivo(pedidos, total);
-        printf("Pedido %d agora esta: %s.\n", pedido->numero,
-               nomeStatus(status));
+        printf("Status atualizado.\n");
     }
 }
 
-void gerarRelatorio(const Pedido pedidos[], int total) {
-    int vendas[NUM_PRODUTOS][NUM_PAGAMENTOS] = {0}; /* unidades vendidas */
-    float faturado[NUM_PAGAMENTOS] = {0};
-    float faturadoTotal = 0;
-    int validos = 0;
+void gerarRelatorio(struct pedido pedidos[], int total) {
+    int vendas[8][3] = {0};
+    float faturamento = 0;
     int maisVendido = 0;
     int maiorQuantidade = 0;
     int soma;
-    int produto;
     int i;
     int j;
 
     for (i = 0; i < total; i++) {
-        if (pedidos[i].status != CANCELADO) {
-            j = pedidos[i].formaPagamento - 1;
-            for (produto = 0; produto < NUM_PRODUTOS; produto++) {
-                vendas[produto][j] += pedidos[i].quantidades[produto];
+        if (pedidos[i].status != 4) {
+            for (j = 0; j < 8; j++) {
+                vendas[j][pedidos[i].pagamento - 1] += pedidos[i].quantidades[j];
             }
-            faturado[j] += pedidos[i].total;
-            faturadoTotal += pedidos[i].total;
-            validos++;
+            faturamento = faturamento + pedidos[i].total;
         }
-    }
-
-    if (validos == 0) {
-        printf("\nAinda nao ha vendas para o relatorio.\n");
-        return;
     }
 
     printf("\n------------- RELATORIO DE VENDAS -------------\n");
-    printf("Unidades vendidas por forma de pagamento\n\n");
-    printf("%-20s", "Produto");
-    for (j = 0; j < NUM_PAGAMENTOS; j++) {
-        printf("%9s", nomePagamento(j + 1));
-    }
-    printf("%7s\n", "Total");
+    printf("%-20s %8s %8s %8s\n", "Produto", "Dinheiro", "Cartao", "Pix");
 
-    for (i = 0; i < NUM_PRODUTOS; i++) {
+    for (i = 0; i < 8; i++) {
         soma = 0;
         printf("%-20s", cardapio[i].nome);
-        for (j = 0; j < NUM_PAGAMENTOS; j++) {
-            printf("%9d", vendas[i][j]);
-            soma += vendas[i][j];
+        for (j = 0; j < 3; j++) {
+            printf(" %8d", vendas[i][j]);
+            soma = soma + vendas[i][j];
         }
-        printf("%7d\n", soma);
+        printf("\n");
 
         if (soma > maiorQuantidade) {
             maiorQuantidade = soma;
@@ -511,34 +311,26 @@ void gerarRelatorio(const Pedido pedidos[], int total) {
         }
     }
 
-    printf("\nPedidos validos: %d (cancelados nao entram)\n", validos);
-    for (j = 0; j < NUM_PAGAMENTOS; j++) {
-        printf("Faturado em %-9s R$ %8.2f\n", nomePagamento(j + 1), faturado[j]);
+    printf("\nFaturamento total: R$ %.2f\n", faturamento);
+    if (maiorQuantidade > 0) {
+        printf("Produto mais vendido: %s (%d unidades)\n",
+               cardapio[maisVendido].nome, maiorQuantidade);
     }
-    printf("Faturamento total:    R$ %8.2f\n", faturadoTotal);
-    printf("Produto mais vendido: %s (%d unidades)\n",
-           cardapio[maisVendido].nome, maiorQuantidade);
 }
 
-/* ---------- Programa principal ---------- */
-
-int main(void) {
-    Pedido pedidos[MAX_PEDIDOS];
+int main() {
+    struct pedido pedidos[50];
     int total;
     int opcao;
 
-    if (!carregarPedidos(pedidos, &total)) {
-        printf("O arquivo %s esta com problema.\n", ARQUIVO_PEDIDOS);
-        printf("Corrija ou renomeie o arquivo e abra o programa de novo.\n");
-        return 1;
-    }
+    total = carregarPedidos(pedidos);
 
     do {
         printf("\n=========== LANCHONETE ===========\n");
         printf("1 - Ver cardapio\n");
         printf("2 - Novo pedido\n");
         printf("3 - Listar pedidos\n");
-        printf("4 - Buscar pedido\n");
+        printf("4 - Buscar pedido por cliente\n");
         printf("5 - Atualizar status\n");
         printf("6 - Relatorio de vendas\n");
         printf("0 - Sair\n");

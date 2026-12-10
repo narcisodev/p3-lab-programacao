@@ -2,7 +2,7 @@
 
 Aplicação de console em C para registrar e acompanhar pedidos de uma lanchonete. Trabalho da disciplina de Laboratório de Programação.
 
-**Situação atual (09/12/2026):** programa pronto em [lanchonete.c](lanchonete.c) e testado. Faltam a revisão pelo grupo e o vídeo. O andamento está em [docs/ROADMAP.md](docs/ROADMAP.md), e o guia para o grupo estudar o código está em [docs/EXPLICACAO.md](docs/EXPLICACAO.md).
+**Situação atual (10/12/2026):** programa em [lanchonete.c](lanchonete.c), simplificado e compilando sem avisos. Faltam os testes dessa versão, a revisão pelo grupo e o vídeo. O andamento está em [docs/ROADMAP.md](docs/ROADMAP.md), e o guia para o grupo estudar o código está em [docs/EXPLICACAO.md](docs/EXPLICACAO.md).
 
 ## Enunciado do trabalho
 
@@ -40,7 +40,7 @@ A disciplina também teve uma avaliação prática em duplas (pair programming).
 | Ver cardápio | Lista os produtos com código e preço |
 | Novo pedido | Registra o nome do cliente, os itens, as quantidades e a forma de pagamento |
 | Listar pedidos | Mostra todos os pedidos com total e status |
-| Buscar pedido | Procura por número ou por nome do cliente |
+| Buscar pedido | Procura pelo nome do cliente, escrito exatamente igual |
 | Atualizar status | Em preparo, pronto, entregue ou cancelado |
 | Relatório de vendas | Total faturado, produto mais vendido e vendas por forma de pagamento |
 | Sair | Encerra o programa |
@@ -51,7 +51,7 @@ A disciplina também teve uma avaliação prática em duplas (pair programming).
 - **Foco no que foi visto em aula:** sem alocação dinâmica (`malloc`), listas encadeadas ou recursão.
 - **Textos sem acento no programa:** evita caracteres quebrados no console do Windows.
 - **Cardápio fixo no código:** não há tela para cadastrar produtos.
-- **Limite de 50 pedidos** no total e 99 unidades de cada produto por pedido.
+- **Limite de 50 pedidos** no total e 99 unidades por vez ao adicionar um item.
 - **Pedido entregue ou cancelado não muda mais** de status.
 
 ## Onde os pedidos ficam salvos
@@ -68,7 +68,7 @@ numero status pagamento total qtd1 qtd2 ... qtd8 nome do cliente
 | Ao registrar um pedido | `a`, para acrescentar uma linha |
 | Ao mudar um status | `w`, para regravar tudo |
 
-Se o arquivo estiver com algum problema, o programa avisa e encerra sem alterá-lo. Para começar do zero, apague o `pedidos.txt`.
+O programa não confere o conteúdo do arquivo, então não o edite à mão. Para começar do zero, apague o `pedidos.txt`.
 
 ## Como compilar e executar
 
