@@ -108,12 +108,4 @@ FIM
 
 ## Plano do vídeo
 
-Sem mostrar código. Duração alvo: 5 a 6 minutos (o mínimo é 5, então cronometrem no ensaio).
-
-| Slide | Conteúdo | Tempo |
-|---|---|---|
-| 1 | Título, integrantes e o problema da lanchonete | 1 min |
-| 2 | A ideia da aplicação e para quem serve | 1 min |
-| 3 | Funcionalidades | 1 min |
-| 4 | Fluxo de um pedido, seguido da demonstração do programa rodando | 2 a 3 min |
-| 5 | Limitações, próximos passos e encerramento | 30 s |
+O texto dos 5 slides, as falas dos 5 integrantes e a ordem da demonstração estão em [ROTEIRO.md](ROTEIRO.md).

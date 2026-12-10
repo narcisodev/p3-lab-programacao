@@ -87,6 +87,6 @@ Depois de instalar, feche e abra o editor ou o terminal para o comando `gcc` ser
 
 ## Pontos em aberto
 
-- Integrantes do grupo (até 5)
+- Nomes dos 5 integrantes, para preencher o [roteiro do vídeo](docs/ROTEIRO.md)
 - Data de entrega
 - Confirmar se a entrega é mesmo um único arquivo `.c`
