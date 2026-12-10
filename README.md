@@ -2,7 +2,7 @@
 
 Aplicação de console em C para registrar e acompanhar pedidos de uma lanchonete. Trabalho da disciplina de Laboratório de Programação.
 
-**Situação atual (10/12/2026):** programa em [lanchonete.c](lanchonete.c), simplificado e compilando sem avisos. Faltam os testes dessa versão, a revisão pelo grupo e o vídeo. O andamento está em [docs/ROADMAP.md](docs/ROADMAP.md), e o guia para o grupo estudar o código está em [docs/EXPLICACAO.md](docs/EXPLICACAO.md).
+**Situação atual (10/12/2026):** programa em [lanchonete.c](lanchonete.c), em versão básica e compilando sem avisos. Faltam os testes dessa versão, a revisão pelo grupo e o vídeo. O andamento está em [docs/ROADMAP.md](docs/ROADMAP.md), e o guia para o grupo estudar o código está em [docs/EXPLICACAO.md](docs/EXPLICACAO.md).
 
 ## Enunciado do trabalho
 
@@ -37,36 +37,34 @@ A disciplina também teve uma avaliação prática em duplas (pair programming).
 
 | Opção do menu | Função |
 |---|---|
-| Ver cardápio | Lista os produtos com código e preço |
-| Novo pedido | Registra o nome do cliente, os itens, as quantidades e a forma de pagamento |
-| Listar pedidos | Mostra todos os pedidos com total e status |
-| Buscar pedido | Procura pelo nome do cliente, escrito exatamente igual |
-| Atualizar status | Em preparo, pronto, entregue ou cancelado |
-| Relatório de vendas | Total faturado, produto mais vendido e vendas por forma de pagamento |
+| Ver cardápio | Lista os 4 produtos com código e preço |
+| Novo pedido | Registra o nome do cliente, um produto e a quantidade, e calcula o total |
+| Listar pedidos | Mostra todos os pedidos |
+| Relatório de vendas | Unidades e valor vendidos por produto, e faturamento total. Também salva em `relatorio.txt` |
 | Sair | Encerra o programa |
 
 ## Decisões do projeto
 
+- **Programa básico de propósito:** compatível com o nível da turma. Cada pedido tem um só produto; para pedir outro, registra-se um novo pedido.
 - **Um único arquivo:** `lanchonete.c`, na raiz do repositório (a confirmar com o professor).
-- **Foco no que foi visto em aula:** sem alocação dinâmica (`malloc`), listas encadeadas ou recursão.
+- **Foco no que foi visto em aula:** sem alocação dinâmica (`malloc`), listas encadeadas ou recursão. O `typedef` pode ser usado.
 - **Textos sem acento no programa:** evita caracteres quebrados no console do Windows.
 - **Cardápio fixo no código:** não há tela para cadastrar produtos.
-- **Limite de 50 pedidos** no total e 99 unidades por vez ao adicionar um item.
-- **Pedido entregue ou cancelado não muda mais** de status.
+- **Limite de 50 pedidos.** Para recomeçar, apague o `pedidos.txt`.
 
 ## Onde os pedidos ficam salvos
 
 No arquivo `pedidos.txt`, criado na pasta de onde o programa é executado. Cada linha é um pedido:
 
 ```
-numero status pagamento total qtd1 qtd2 ... qtd8 nome do cliente
+produto quantidade total nome do cliente
 ```
 
 | Momento | Modo do `fopen` |
 |---|---|
 | Ao abrir o programa | `r`, para carregar os pedidos |
 | Ao registrar um pedido | `a`, para acrescentar uma linha |
-| Ao mudar um status | `w`, para regravar tudo |
+| Ao gerar o relatório | `w`, para gravar o `relatorio.txt`, substituindo o anterior |
 
 O programa não confere o conteúdo do arquivo, então não o edite à mão. Para começar do zero, apague o `pedidos.txt`.
 

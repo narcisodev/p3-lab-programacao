@@ -11,22 +11,21 @@ O contexto do trabalho e as decisões estão no [README](../README.md). Marque o
 - [ ] Definir os integrantes e a data de entrega
 
 ### 1. Base do programa
-- [x] structs `produto` e `pedido`
+- [x] Structs `Produto` e `Pedido`, com `typedef`
 - [x] Cardápio pré-cadastrado
 - [x] Menu principal com laço e `switch`
-- [x] Funções de leitura com validação de entrada
+- [x] Função de leitura de números
 
 ### 2. Pedidos
 - [x] Ver cardápio
-- [x] Novo pedido, com vários itens e cálculo do total
+- [x] Novo pedido e cálculo do total
 - [x] Listar pedidos
-- [x] Buscar por nome do cliente
-- [x] Atualizar status e cancelar
 - [x] Salvar e carregar os pedidos em arquivo
 
 ### 3. Relatório
-- [x] Matriz de vendas (produto x forma de pagamento), ignorando cancelados
-- [x] Total faturado e produto mais vendido
+- [x] Matriz com unidades e valor por produto
+- [x] Faturamento total
+- [x] Salvar o relatório em arquivo
 
 ### 4. Testes e revisão
 - [ ] Testar entradas inválidas (letra no lugar de número, código inexistente, quantidade negativa)
@@ -45,29 +44,29 @@ O contexto do trabalho e as decisões estão no [README](../README.md). Marque o
 ## Estrutura dos dados
 
 ```
-Produto: codigo, nome, preco
-Pedido:  numero, cliente, quantidades[8], pagamento, total, status
+Produto: nome, preco
+Pedido:  cliente, produto, quantidade, total
 
-Produto cardapio[8]
+Produto cardapio[4]
 Pedido  pedidos[50]
-int     vendas[8][3]   // unidades, calculada no relatório
+float   resumo[4][2]   // por produto: unidades e valor
 ```
 
 ## Onde cada conceito aparece
 
 | Conceito | Uso no programa |
 |---|---|
-| Variáveis e operadores | Quantidades, subtotais, total do pedido |
-| `if` / `else if` | Validação de entradas, busca e status |
+| Variáveis e operadores | Quantidade, total do pedido, faturamento |
+| `if` / `else if` | Validação do novo pedido |
 | `switch case` | Menu principal |
-| Laços de repetição | Menu, inclusão de itens, listagens |
-| Vetores | Cardápio, pedidos, quantidades por produto |
-| Strings | Nome do cliente e dos produtos, busca por nome |
-| Matrizes | Vendas por produto e forma de pagamento |
-| Structs | `produto` e `pedido` |
-| Ponteiros | Funções que recebem o pedido e o contador de pedidos |
-| Funções | Uma por opção do menu, mais as de leitura |
-| Arquivos | `pedidos.txt` com `fopen` (`r`, `a`, `w`), `fprintf`, `fscanf` e `fclose` |
+| Laços de repetição | Menu, listagens, relatório, leitura do arquivo |
+| Vetores | Cardápio e pedidos |
+| Strings | Nome do cliente e dos produtos |
+| Matrizes | Resumo do relatório |
+| Structs | `Produto` e `Pedido`, com `typedef` |
+| Ponteiros | `calcularTotal`, `salvarPedido` e `novoPedido` |
+| Funções | Uma por opção do menu, mais as de apoio |
+| Arquivos | `pedidos.txt` (`r`, `a`) e `relatorio.txt` (`w`), com `fprintf`, `fscanf` e `fclose` |
 | Pseudocódigo e fluxograma | Seções abaixo |
 
 ## Fluxograma
@@ -82,7 +81,7 @@ flowchart TD
     E -- Sim --> G{Sair?}
     G -- Sim --> H([Fim])
     G -- Não --> I[Executar a funcionalidade escolhida]
-    I --> J{Pedido criado ou alterado?}
+    I --> J{Novo pedido ou relatório?}
     J -- Sim --> K[Salvar no arquivo] --> C
     J -- Não --> C
 ```
@@ -99,9 +98,7 @@ INICIO
             CASO 1: mostrar cardapio
             CASO 2: criar pedido e salvar no arquivo
             CASO 3: listar pedidos
-            CASO 4: buscar pedido
-            CASO 5: atualizar status e salvar no arquivo
-            CASO 6: gerar relatorio
+            CASO 4: mostrar o relatorio e salvar no arquivo
             CASO 0: encerrar
             OUTRO:  avisar opcao invalida
         FIM_ESCOLHA
@@ -111,12 +108,12 @@ FIM
 
 ## Plano do vídeo
 
-Sem mostrar código. Duração alvo: 7 a 8 minutos.
+Sem mostrar código. Duração alvo: 5 a 6 minutos (o mínimo é 5, então cronometrem no ensaio).
 
 | Slide | Conteúdo | Tempo |
 |---|---|---|
 | 1 | Título, integrantes e o problema da lanchonete | 1 min |
 | 2 | A ideia da aplicação e para quem serve | 1 min |
-| 3 | Funcionalidades | 1 min 30 s |
-| 4 | Fluxo de um pedido, seguido da demonstração do programa rodando | 3 a 4 min |
+| 3 | Funcionalidades | 1 min |
+| 4 | Fluxo de um pedido, seguido da demonstração do programa rodando | 2 a 3 min |
 | 5 | Limitações, próximos passos e encerramento | 30 s |
