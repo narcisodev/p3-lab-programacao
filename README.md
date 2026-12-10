@@ -2,7 +2,7 @@
 
 Aplicação de console em C para registrar e acompanhar pedidos de uma lanchonete. Trabalho da disciplina de Laboratório de Programação.
 
-**Situação atual (09/12/2026):** programa pronto em [lanchonete.c](lanchonete.c) e testado. Faltam a revisão pelo grupo e o vídeo. O andamento está em [docs/ROADMAP.md](docs/ROADMAP.md).
+**Situação atual (09/12/2026):** programa pronto em [lanchonete.c](lanchonete.c) e testado. Faltam a revisão pelo grupo e o vídeo. O andamento está em [docs/ROADMAP.md](docs/ROADMAP.md), e o guia para o grupo estudar o código está em [docs/EXPLICACAO.md](docs/EXPLICACAO.md).
 
 ## Enunciado do trabalho
 
