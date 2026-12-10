@@ -27,9 +27,12 @@ Antes de começar, troquem `[NOME 1]` a `[NOME 5]` pelos nomes de vocês.
 **Slide 1**
 > **Sistema de Pedidos de Lanchonete**
 > `[NOME 1]`, `[NOME 2]`, `[NOME 3]`, `[NOME 4]`, `[NOME 5]`
-> - Pedidos anotados no papel se perdem
-> - Contas feitas à mão podem sair erradas
-> - No fim do dia, é difícil saber quanto foi vendido
+> Lab. de Programação
+>
+> O problema do pedido no papel:
+> - O papel se perde na hora do movimento
+> - A conta feita à mão pode sair errada
+> - É difícil saber quanto foi vendido no dia
 
 **Fala:**
 
@@ -47,10 +50,16 @@ O nosso programa foi pensado para resolver esses três pontos: registrar o pedid
 
 **Slide 2**
 > **A solução**
-> - Programa em linguagem C, usado pelo teclado
-> - Cardápio já cadastrado
-> - Menu: 1 Ver cardápio, 2 Novo pedido, 3 Listar pedidos, 4 Relatório de vendas, 0 Sair
-> - Os pedidos ficam salvos no computador
+> - Programa em C, usado só pelo teclado
+> - Cardápio com 4 produtos cadastrados
+> - Menu numérico, fácil de aprender
+> - Total calculado automaticamente
+> - Pedidos salvos em arquivo
+> - Relatório de vendas por produto
+>
+> Cada pedido guarda o nome do cliente, o produto, a quantidade e o valor total.
+>
+> Ao lado: Menu: 1 Ver cardápio, 2 Novo pedido, 3 Listar pedidos, 4 Relatório, 0 Sair
 
 **Fala:**
 
@@ -71,11 +80,16 @@ Agora `[NOME 3]` vai mostrar o programa funcionando."
 ## Parte 3: `[NOME 3]`
 
 **Slide 3**
-> **Fazendo um pedido**
-> 1. Informar o nome do cliente
-> 2. Escolher o produto pelo código
-> 3. Informar a quantidade
-> 4. O programa calcula o total e salva
+> **Novo pedido**
+> 1. Nome do cliente
+> 2. Código do produto
+> 3. Quantidade
+> 4. Total calculado e pedido salvo
+>
+> Cardápio: X-Burguer R$ 15, Cachorro-quente R$ 10, Batata frita R$ 12, Refrigerante R$ 6
+> Exemplo: 2 X-Burguers = R$ 30
+>
+> Ao lado: O programa faz a conta e salva o pedido. Código ou quantidade inválidos: nada é registrado
 
 Depois da primeira frase, saiam do slide e mostrem o terminal.
 
@@ -114,11 +128,15 @@ Vou registrar mais um. Carlos quer uma porção de batata frita."
 ## Parte 4: `[NOME 4]`
 
 **Slide 4**
-> **Consultando as vendas**
-> - Lista com todos os pedidos
+> **Consultas**
+> - Lista: cliente, quantidade, produto e valor de cada pedido
 > - Relatório: unidades e valor por produto
 > - Faturamento total
-> - Dados salvos em arquivo
+> - Relatório salvo em arquivo de texto
+>
+> Exemplo do dia: X-Burguer 2 = R$ 30, Batata 1 = R$ 12, Refri 2 = R$ 12. Total: R$ 54
+>
+> Ao lado: Os pedidos continuam salvos ao fechar o programa. É só abrir de novo e consultar
 
 Depois da primeira frase, voltem para o terminal.
 
@@ -153,12 +171,12 @@ Esse relatório também é salvo em um arquivo de texto, que pode ser aberto ou 
 ## Parte 5: `[NOME 5]`
 
 **Slide 5**
-> **Limitações e próximos passos**
-> - Um produto por pedido
-> - Cardápio fixo
-> - Até 50 pedidos
-> - Próximos passos: vários itens por pedido, editar e cancelar, cadastrar produtos
-> - Agradecemos a atenção!
+> **Próximos passos**
+> O que já resolve: registra pedidos, calcula valores e mostra o total vendido.
+> Hoje: um produto por pedido, cardápio fixo, até 50 pedidos e sem editar ou cancelar.
+> Depois: vários itens no mesmo pedido, editar e cancelar, cadastrar produtos pelo programa.
+>
+> Ao lado: Agradecemos a atenção!
 
 Comecem no terminal e depois mostrem o slide.
 
